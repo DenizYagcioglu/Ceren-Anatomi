@@ -62,9 +62,9 @@ export const BONE_CATALOG = [
 ]},
 {group:"Pelvis",items:[
 ["Os coxae (kalça kemiği)",2,"İlium, ischium ve pubis'in birleşmesiyle oluşur; gövde ağırlığını alt ekstremitelere aktarır ve pelvik organları destekler."],
-["Ilium (ilium)",2,"Kalça kemiğinin üst ve geniş bölümüdür; sakroiliak ekleme ve kas tutunmalarına katılır."],
-["Ischium (ischium)",2,"Kalça kemiğinin arka-alt bölümüdür; otururken ağırlığın aktarıldığı ischial tuberosity'yi taşır."],
-["Pubis (pubis)",2,"Kalça kemiğinin ön-alt bölümüdür; karşı tarafla pubic symphysis üzerinden birleşir."]
+["Ilium (ilium)",0,"Kalça kemiğinin üst ve geniş bölümüdür; sakroiliak ekleme ve kas tutunmalarına katılır."],
+["Ischium (ischium)",0,"Kalça kemiğinin arka-alt bölümüdür; otururken ağırlığın aktarıldığı ischial tuberosity'yi taşır."],
+["Pubis (pubis)",0,"Kalça kemiğinin ön-alt bölümüdür; karşı tarafla pubic symphysis üzerinden birleşir."]
 ]},
 {group:"Uyluk ve bacak",items:[
 ["Femur (uyluk kemiği)",2,"Vücudun en uzun ve güçlü kemiğidir; kalça ve diz eklemlerine katılır, ağırlığı taşır ve hareket için kaldıraç sağlar."],
