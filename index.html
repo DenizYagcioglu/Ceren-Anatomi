@@ -30,7 +30,8 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);ba
 <aside class="panel right"><h2>Anatomik detay</h2><div class="inside"><div class="detail"><div class="label">SEÇİM BİLGİSİ</div><strong id="selectedName">Bir yapı seç</strong><p id="selectedInfo">Model yüklendiğinde 3D yapıların üzerine dokunarak adlarını ve ayrıntılarını görüntüleyebilirsin.</p></div><div class="detail"><div class="label">MODEL DURUMU</div><strong id="modelState">Bağlantı bekleniyor</strong><p id="modelStats">Model: Écorché</p></div><div class="status">Yapılar modelin kendi anatomik renkleriyle gösterilir. Seçim yalnızca yapıyı izole eder; rengini değiştirmez.</div></div></aside>
 </main><footer>Ceren için tasarlandı · 3D anatomi modeli: Écorché, CC BY-SA 4.0</footer>
 <script type="module">
-import * as THREE from 'three';\nimport {BONE_CATALOG} from './bones.js';
+import * as THREE from 'three';
+import {BONE_CATALOG} from './bones.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'meshoptimizer';
