@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07111f"><title>Ceren • 3D Anatomi</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101d2d;--line:#26384c;--muted:#91a4b9;--mint:#79e0d0;--blue:#399dff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eaf2fb;font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}button,input{font:inherit}button{background:#17283b;color:#eaf2fb;border:1px solid var(--line);padding:11px 13px;border-radius:12px;cursor:pointer}button.active,button:focus-visible{border-color:var(--mint);background:#173b40;color:var(--mint)}button:disabled{opacity:.45;cursor:not-allowed}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--line);background:#0a1625;position:sticky;top:0;z-index:3}header strong{letter-spacing:.08em}header small{color:var(--muted)}
+main{display:grid;grid-template-columns:270px minmax(0,1fr) 270px;gap:14px;padding:14px;min-height:calc(100vh - 64px)}.panel,.viewer{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;min-width:0}.panel h2{font-size:17px;margin:0;padding:17px;border-bottom:1px solid var(--line)}.inside{padding:14px;display:grid;gap:13px;align-content:start}.label{font-size:12px;letter-spacing:.15em;color:var(--muted);font-weight:800}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stack{display:flex;gap:8px;flex-wrap:wrap}.stack button{flex:1}.viewer{position:relative;min-height:680px;background:radial-gradient(ellipse at 50% 42%,#14283b,#081321 70%)}#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;pointer-events:none}.overlay strong{font-size:19px}.overlay p{color:var(--muted);max-width:340px}.toolbar{position:absolute;top:13px;left:13px;right:13px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.toolbar span{background:#091624cc;border:1px solid var(--line);padding:8px 11px;border-radius:20px;font-size:12px;color:var(--muted)}.viewer-actions{position:absolute;bottom:14px;left:14px;right:14px;display:flex;gap:8px;flex-wrap:wrap}.viewer-actions button{background:#0b1928dd}.status{color:var(--muted);font-size:13px;min-height:36px}.detail{background:#0b1725;border:1px solid var(--line);padding:14px;border-radius:14px}.detail strong{display:block;font-size:18px;margin:5px 0}.detail p{color:var(--muted);margin:6px 0 0}.list{max-height:300px;overflow:auto;display:grid;gap:6px}.list button{text-align:left;padding:9px 10px;font-size:13px}.list button.selected{border-color:var(--mint);color:var(--mint)}footer{text-align:center;color:#91a4b9;padding:22px;border-top:1px solid var(--line);letter-spacing:.04em}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#091624;color:white;outline:none}input:focus{border-color:var(--mint)}
+#gate{position:fixed;inset:0;z-index:10;background:radial-gradient(ellipse at 50% 30%,#18334a,#07111f 70%);display:grid;place-items:center;padding:20px}#gate .card{width:min(420px,100%);background:#101d2d;border:1px solid #30475d;border-radius:22px;padding:28px;box-shadow:0 25px 90px #0008}#gate h1{font-size:25px;margin:8px 0}#gate p{color:var(--muted)}#gate button{width:100%;margin-top:10px;background:#17433f;border-color:#3b8f83;color:#b9fff3;font-weight:700}#gate .err{color:#ff9c9c;min-height:22px;font-size:13px}
+@media(max-width:980px){main{grid-template-columns:1fr;min-height:unset}.viewer{grid-row:1;min-height:60vh;height:65vh;max-height:760px}.panel{min-height:unset}.right{grid-row:3}.left{grid-row:2}}@media(max-width:520px){header{padding:0 13px}.viewer{height:58vh;min-height:430px}main{padding:9px;gap:9px}.grid3{grid-template-columns:repeat(3,1fr)}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","meshoptimizer":"https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.0/meshopt_decoder.module.js"}}</script>
+</head>
+<body>
+<div id="gate"><div class="card"><div style="color:var(--mint);font-weight:800;letter-spacing:.18em;font-size:12px">CEREN • ANATOMİ</div><h1>3D Anatomi İnceleyicisi</h1><p>Devam etmek için erişim şifresini gir.</p><form id="login"><input id="password" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Şifre" aria-label="Şifre"><button type="submit">Siteye gir</button><div class="err" id="loginError" aria-live="polite"></div></form></div></div>
+<header><div><strong style="color:var(--mint)">CEREN</strong> <small> · İnteraktif 3D anatomi</small></div><small>Eğitim ve görselleştirme</small></header>
+<main>
+<aside class="panel left"><h2>Anatomik sistemler</h2><div class="inside">
+<div class="grid3" id="systems"><button class="active" data-system="skeleton">İskelet</button><button data-system="muscles">Kaslar</button><button data-system="cavities">Boşluklar</button></div>
+<div class="label">VÜCUT BÖLGESİ SEÇ</div><div class="grid2" id="regions"><button data-region="head">Baş & boyun</button><button data-region="torso">Gövde</button><button data-region="leftArm">Sol kol</button><button data-region="rightArm">Sağ kol</button><button data-region="leftLeg">Sol bacak</button><button data-region="rightLeg">Sağ bacak</button></div>
+<div class="label">GÖRÜNÜM KATMANLARI</div><div class="stack"><button class="active" data-layer="bones">Kemikler</button><button data-layer="deep">Derin kas</button><button data-layer="surface">Yüzeysel kas</button></div>
+<div class="label">YAPI ARA</div><input id="search" placeholder="Örn. femur, deltoid..." />
+<div class="label">YAPILAR <span id="count"></span></div><div class="list" id="objects"><div class="status">3D model yükleniyor…</div></div>
+</div></aside>
+<section class="viewer"><canvas id="stage"></canvas><div class="toolbar"><span id="modelBadge">İSKELET SİSTEMİ</span><span>Dokun / sürükle: döndür · yakınlaştır</span></div><div class="overlay" id="loading"><div><strong id="loadTitle">3D anatomi modeli hazırlanıyor</strong><p id="loadText">Model kaynağına bağlanılıyor. İlk açılışta indirme biraz sürebilir.</p></div></div><div class="viewer-actions"><button id="reset">Görünümü sıfırla</button><button id="spin">Otomatik döndür</button><button id="explode">Kasları ayır</button><button id="all">Tümünü göster</button></div></section>
+<aside class="panel right"><h2>Anatomik detay</h2><div class="inside"><div class="detail"><div class="label">SEÇİM BİLGİSİ</div><strong id="selectedName">Bir yapı seç</strong><p id="selectedInfo">Model yüklendiğinde 3D yapıların üzerine dokunarak adlarını ve ayrıntılarını görüntüleyebilirsin.</p></div><div class="detail"><div class="label">MODEL DURUMU</div><strong id="modelState">Bağlantı bekleniyor</strong><p id="modelStats">Model: Écorché</p></div><div class="status">Mavi vurgu seçili yapıyı belirtir. Model üzerinde sürükleyerek döndürebilir, iki parmakla yakınlaştırabilirsin.</div></div></aside>
+</main><footer>Ceren için tasarlandı</footer>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'meshoptimizer';
+const $=s=>document.querySelector(s), canvas=$('#stage'), loading=$('#loading');
+let scene,camera,renderer,controls,root=null,meshes=[],selected=null,spinning=false,exploded=false;
+const original=new Map(), materialCache=new Map();
+const regionPatterns={
+ head:/head|skull|cranium|face|mandible|maxilla|cervical|neck|atlas|axis|hyoid|kafa|boyun/i,
+ torso:/torso|thorax|chest|rib|stern|spine|verte|pelvis|abdomen|back|sacrum|coccyx|göğüs|kaburga|omur|leğen/i,
+ leftArm:/left.*(arm|hand|wrist|elbow)|(^|[^a-z])l[_ -]|humer|radius|ulna|clavicle|scapula|biceps|triceps|deltoid|brachial|forearm|carpal|metacarp|phalanx/i,
+ rightArm:/right.*(arm|hand|wrist|elbow)|(^|[^a-z])r[_ -]|humer|radius|ulna|clavicle|scapula|biceps|triceps|deltoid|brachial|forearm|carpal|metacarp|phalanx/i,
+ leftLeg:/left.*(leg|foot|knee|thigh)|femur|patella|tibia|fibula|glute|hamstring|quadriceps|soleus|gastrocnemius|tarsal|metatars|toe/i,
+ rightLeg:/right.*(leg|foot|knee|thigh)|femur|patella|tibia|fibula|glute|hamstring|quadriceps|soleus|gastrocnemius|tarsal|metatars|toe/i
+};
+const isMuscle=n=>/muscl|muscle|m\.|biceps|triceps|deltoid|glute|masseter|temporalis|pector|latiss|trap|rectus|oblique|soleus|gastrocnemius|sartorius|tendon/i.test(n);
+const isBone=n=>/bone|skeleton|femur|humer|tibia|fibula|ulna|radius|verte|skull|rib|stern|patella|pelvis|clavicle|scapula|carpal|tarsal|phalanx/i.test(n);
+function init(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x081321);
+ camera=new THREE.PerspectiveCamera(42,1,.1,2000);camera.position.set(0,1.3,5);
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+ controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,0,0);
+ scene.add(new THREE.HemisphereLight(0xd9edff,0x263246,2));
+ const key=new THREE.DirectionalLight(0xffffff,2.5);key.position.set(4,7,6);scene.add(key);
+ const fill=new THREE.DirectionalLight(0x78bfff,1.3);fill.position.set(-5,2,-4);scene.add(fill);
+ const rim=new THREE.DirectionalLight(0x79e0d0,1);rim.position.set(0,-3,4);scene.add(rim);
+ const floor=new THREE.GridHelper(8,24,0x274057,0x14283a);floor.position.y=-2.4;scene.add(floor);
+ resize();new ResizeObserver(resize).observe(canvas.parentElement);
+ renderer.domElement.addEventListener('pointerup',pick);
+ animate();
+}
+function resize(){if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix()}
+function animate(){requestAnimationFrame(animate);if(controls){controls.autoRotate=spinning;controls.autoRotateSpeed=1.2;controls.update();renderer.render(scene,camera)}}
+function setStatus(title,text){$('#loadTitle').textContent=title;$('#loadText').textContent=text}
+async function loadOne(url){const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Zaman aşımı')),25000);loader.load(url,g=>{clearTimeout(timer);resolve(g)},p=>{if(p.total)setStatus('Model indiriliyor · '+Math.round(p.loaded/p.total*100)+'%', '3D anatomi dosyası indiriliyor…')},e=>{clearTimeout(timer);reject(e)})})}
+async function loadModel(){
+ const urls=['https://cdn.jsdelivr.net/gh/Charleeh/ecorche@main/model/ecorche.meshopt.glb','https://raw.githubusercontent.com/Charleeh/ecorche/main/model/ecorche.meshopt.glb'];
+ let error;
+ for(let i=0;i<urls.length;i++){try{setStatus('Model kaynağı deneniyor · '+(i+1)+'/2','Model bağlantısı kuruluyor…');const gltf=await loadOne(urls[i]);install(gltf);return}catch(e){error=e;console.warn('Model source failed',urls[i],e)}}
+ setStatus('Model yüklenemedi','Model kaynağına ulaşılamadı. İnternet bağlantısını kontrol edip tekrar yükleyebilirsin.');$('#modelState').textContent='Yükleme başarısız';$('#modelStats').textContent=String(error||'Bağlantı hatası');
+ const retry=document.createElement('button');retry.textContent='Yeniden dene';retry.onclick=()=>{retry.remove();loadModel()};$('#loading').append(retry);
+}
+function install(gltf){
+ root=gltf.scene;scene.add(root);root.updateMatrixWorld(true);
+ const box=new THREE.Box3().setFromObject(root),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+ root.position.sub(center);const scale=3.5/Math.max(size.y,size.x,size.z);root.scale.setScalar(scale);
+ root.traverse(o=>{if(!o.isMesh)return;o.userData.originalMaterial=o.material;o.userData.originalPosition=o.position.clone();o.userData.originalScale=o.scale.clone();o.userData.name=(o.name||'İsimsiz yapı').trim();meshes.push(o);if(o.material){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();}});
+ $('#modelState').textContent='Yüklendi';$('#modelStats').textContent='Écorché · '+meshes.length+' 3D parça';$('#count').textContent='('+meshes.length+')';
+ loading.style.display='none';buildList();applyFilters();frameModel();
+}
+function frameModel(){const b=new THREE.Box3().setFromObject(root),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),max=Math.max(s.x,s.y,s.z);camera.position.set(max*.15,max*.12,max*2.4);controls.target.copy(c);controls.update()}
+let activeRegion=null,activeLayer='bones',activeSystem='skeleton';
+function nameOf(m){let n=m.userData.name||'';let p=m.parent;while(p&&p!==root){if(p.name)n+=' '+p.name;p=p.parent}return n}
+function matchesRegion(m){if(!activeRegion)return true;return regionPatterns[activeRegion].test(nameOf(m))}
+function matchesLayer(m){const n=nameOf(m);if(activeSystem==='muscles')return isMuscle(n);if(activeSystem==='skeleton')return isBone(n)||!isMuscle(n);if(activeSystem==='cavities')return /cavity|sinus|orbit|thoracic|pelvic|nasal|oral/i.test(n);if(activeLayer==='bones')return isBone(n);if(activeLayer==='deep')return isMuscle(n)&&/deep|profund|intern|minor|medial/i.test(n);return isMuscle(n)}
+function applyFilters(){for(const m of meshes){const visible=matchesRegion(m)&&matchesLayer(m);m.visible=visible;const mats=Array.isArray(m.material)?m.material:[m.material];mats.forEach(mat=>{if(!mat)return;const key=mat.uuid;if(!materialCache.has(key))materialCache.set(key,{color:mat.color?.clone(),emissive:mat.emissive?.clone(),emissiveIntensity:mat.emissiveIntensity});const base=materialCache.get(key);if(m===selected){if(mat.color)mat.color.set(0x168cff);if(mat.emissive)mat.emissive.set(0x063d91);mat.emissiveIntensity=.55}else{if(mat.color&&base.color)mat.color.copy(base.color);if(mat.emissive&&base.emissive)mat.emissive.copy(base.emissive);mat.emissiveIntensity=base.emissiveIntensity??0}})}buildList()}
+function buildList(){const q=$('#search').value.toLowerCase(),list=$('#objects');list.innerHTML='';const shown=meshes.filter(m=>m.visible&&nameOf(m).toLowerCase().includes(q)).slice(0,180);for(const m of shown){const b=document.createElement('button');b.textContent=m.userData.name;b.className=m===selected?'selected':'';b.onclick=()=>selectMesh(m);list.append(b)}if(!shown.length)list.innerHTML='<div class="status">Bu filtrede yapı bulunamadı.</div>'}
+function selectMesh(m){if(selected)selected= null;selected=m;$('#selectedName').textContent=m.userData.name;$('#selectedInfo').textContent='Seçilen 3D parça. Model üzerinde döndürerek farklı açılardan inceleyebilirsin.';applyFilters()}
+function pick(e){if(!root)return;const rect=canvas.getBoundingClientRect(),mouse=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(meshes.filter(m=>m.visible),false)[0];if(hit)selectMesh(hit.object)}
+function chooseSystem(s){activeSystem=s;activeRegion=null;document.querySelectorAll('[data-system]').forEach(b=>b.classList.toggle('active',b.dataset.system===s));$('#modelBadge').textContent=s==='skeleton'?'İSKELET SİSTEMİ':s==='muscles'?'KAS SİSTEMİ':'VÜCUT BOŞLUKLARI';applyFilters()}
+document.querySelectorAll('[data-system]').forEach(b=>b.onclick=()=>chooseSystem(b.dataset.system));
+document.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>{activeRegion=activeRegion===b.dataset.region?null:b.dataset.region;document.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('active',x.dataset.region===activeRegion));applyFilters()});
+document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{activeLayer=b.dataset.layer;activeSystem='muscles';document.querySelectorAll('[data-layer]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-system]').forEach(x=>x.classList.toggle('active',x.dataset.system==='muscles'));applyFilters()});
+$('#search').addEventListener('input',buildList);
+$('#reset').onclick=()=>{if(root)frameModel();spinning=false;$('#spin').classList.remove('active')};
+$('#spin').onclick=()=>{spinning=!spinning;$('#spin').classList.toggle('active',spinning)};
+$('#all').onclick=()=>{activeRegion=null;document.querySelectorAll('[data-region]').forEach(x=>x.classList.remove('active'));meshes.forEach(m=>m.visible=true);applyFilters()};
+$('#explode').onclick=()=>{if(!root)return;exploded=!exploded;$('#explode').classList.toggle('active',exploded);const center=new THREE.Vector3();for(const m of meshes){if(!isMuscle(nameOf(m)))continue;const p=m.userData.originalPosition;if(exploded){const dir=p.clone().normalize();if(dir.length()<.01)dir.set(Math.random()-.5,Math.random()-.5,Math.random()-.5);m.position.copy(p).add(dir.multiplyScalar(.16))}else m.position.copy(p)}};
+$('#login').addEventListener('submit',e=>{e.preventDefault();if($('#password').value==='1904'){$('#gate').style.display='none';sessionStorage.setItem('ceren-access','1');init();loadModel()}else{$('#loginError').textContent='Şifre yanlış. Tekrar dene.';$('#password').select()}});
+if(sessionStorage.getItem('ceren-access')==='1'){$('#gate').style.display='none';init();loadModel()}
+</script></body></html>
