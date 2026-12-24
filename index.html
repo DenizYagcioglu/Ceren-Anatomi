@@ -37,7 +37,8 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'meshoptimizer';
 const $=s=>document.querySelector(s), canvas=$('#stage'), loading=$('#loading');
-let scene,camera,renderer,controls,root=null,meshes=[],selected=null,spinning=false,exploded=false,isolatedMesh=null;\nconst modelBoneNames=new Set(MODEL_BONES.map(x=>x.name));
+let scene,camera,renderer,controls,root=null,meshes=[],selected=null,spinning=false,exploded=false,isolatedMesh=null;
+const modelBoneNames=new Set(MODEL_BONES.map(x=>x.name));
 const original=new Map();
 const regionPatterns={
  head:/head|skull|cranium|face|mandible|maxilla|cervical|neck|atlas|axis|hyoid|kafa|boyun/i,
